@@ -336,7 +336,7 @@
     },
     "preview": {
       "command": "dive",
-      "skill": "anthropic-equity-research-skills/earnings-preview/SKILL.md",
+      "skill": "anthropic-equity-research-skills/earnings-preview/GUIDE.md",
       "terms": [
         "财报前瞻",
         "业绩预告",

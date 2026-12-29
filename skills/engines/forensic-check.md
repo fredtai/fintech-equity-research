@@ -32,4 +32,4 @@ Use verified filings to populate the fields in `DEMO_HEALTHY` with actual issuer
 
 ## Output Contract
 
-Follow `skills/_shared/output-standards.md`: Data & Sources header (M-Score/Z-Score + inputs + period) → analysis → Signal Block (mandatory) → JSON footer → plain-language summary (普通投资者解读: explain M-Score in one everyday analogy).
+Follow `skills/_shared/output-standards.md`. Explain red flags in everyday language.

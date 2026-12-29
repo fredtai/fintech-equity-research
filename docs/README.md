@@ -1,4 +1,6 @@
 # Research handbook · 研究手册
+[八维同行图](octagon.md) · [Copilot 单文件说明](copilot.md) · [安全与权限](../SECURITY.md) · [数据与依赖许可](../LICENSES.md)
+
 
 | 我要完成的任务 | 入口 | 可复核结果 |
 |---|---|---|

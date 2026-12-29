@@ -30,4 +30,4 @@ The user invoked `/track`. This is position-tracking category.
 - 3 → `skills/track/event-radar.md`
 - 4-6 → respective Anthropic skills
 
-**Step 4 — Output (MANDATORY).** Every `/track` run ends with: Data & Sources header → Signal Block (per `skills/_shared/signal-block.md`) → JSON footer → 普通投资者解读 → thesis-invalidation variables. Full contract: `skills/_shared/output-standards.md`.
+**Step 4** — Explain what changed, the downside and which next disclosure could overturn the thesis. Follow `skills/_shared/output-standards.md`.

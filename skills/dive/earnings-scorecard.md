@@ -38,6 +38,7 @@ Then:
 6. Auditor sign-off without qualification
 
 ### Step 4: Present
+Follow [eight-axis rules](../../docs/octagon.md). Lead with the takeaway, then provide the four-way radar and comparison table. The evidence below supplements the chart.
 ```
 | Tone Dimension | Score (-2 to +2) | Evidence |
 |----------------|------------------|----------|
@@ -59,7 +60,7 @@ Add "HK Earnings Nuance" section:
 - Earnings call vs analyst briefing differences
 
 ## Important Notes
-- Token: respect depth setting from style.md; scorecard first, detail on request
+- Token: respect depth setting from style.md; takeaway first, detail on request
 - HK-specific: profit warnings are HKEX-mandated; check if one was issued pre-results
 - Do not score dimensions without evidence from the disclosure
 - Max 2 parallel calls per step

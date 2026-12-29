@@ -1,4 +1,5 @@
 """Execute supported research tasks. No arbitrary tool dispatch or automatic writes."""
+# SPDX-License-Identifier: Apache-2.0
 
 from datetime import date
 from scripts.industry import number, sector_value

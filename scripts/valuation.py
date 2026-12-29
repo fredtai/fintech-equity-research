@@ -327,16 +327,16 @@ def human_summary(results, cfg):
         print(f"   💡 Think of it like buying a $100 bill for ${100/(1+upside/100):.0f}")
     elif upside > 5:
         print(f"   → MODERATE UPSIDE: {upside:.0f}% (somewhat undervalued)")
-        print("   💡 A reasonable buy if you believe the assumptions")
+        print("   💡 Check sensitivity to growth and discount rates")
     elif upside > -5:
         print(f"   → FAIRLY VALUED: {upside:.0f}% (priced about right)")
-        print("   💡 Neither cheap nor expensive; hold or wait for a dip")
+        print("   💡 Small changes in assumptions can reverse the gap")
     elif upside > -20:
         print(f"   → OVERVALUED: {upside:.0f}% (priced above fair value)")
         print("   ⚠️  You're paying more than it's worth; risk of correction")
     else:
         print(f"   → SIGNIFICANTLY OVERVALUED: {upside:.0f}% (bubble territory?)")
-        print("   🚨 Strong sell signal; price assumes unrealistic growth")
+        print("   🚨 Check the growth needed to justify this price")
     
     # Scenario analysis
     if cfg.get('scenarios'):

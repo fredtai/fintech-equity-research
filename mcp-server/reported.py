@@ -16,7 +16,7 @@ APPLE = {2024: "2024-09-28", 2025: "2025-09-27"}
 
 
 def download(url, params=None, limit=3 * 1024**2):
-    if url not in (CN_URL,APPLE_URL,MSFT_URL):
+    if url not in (CN_URL, APPLE_URL, MSFT_URL):
         raise ValueError("Unapproved statement endpoint")
     with requests.get(
         url, params=params, timeout=15, stream=True, allow_redirects=False

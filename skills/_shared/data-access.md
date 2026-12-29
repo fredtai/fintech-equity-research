@@ -1,10 +1,13 @@
 # Data Access Adapter — Two Modes, One Methodology
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+**Default offline mode** uses supplied evidence only. Online instructions below require explicit enablement and the specific tool in the host inventory. Never switch to another provider without consent. See [security](../../SECURITY.md).
 
 Every skill fetches the **same fields** through whichever data layer the host provides. Pick the mode first, then follow the field mapping. **Never fail silently** — if a field is unavailable in your mode, state it in the Data & Sources header.
 
 ## Mode Detection (do this once per session)
 
-- **MCP mode** — the local `fintech-equity-data` server tools are available (local agents: Claude Code, Copilot CLI, Cursor, Windsurf, or any host with MCP). Confirm with one cheap call (`fiscal_calendar(action="list")`).
+- **MCP mode** — the local `fintech-equity-data` server tools are available (local agents: Claude Code, Copilot CLI, Cursor, Windsurf, or any host with MCP). Check for the requested tool in the advertised inventory.
 - **Hosted mode** — no local process can run (Kimi, ChatGPT, web agents). Use the host's own market-data plugin/tooling (e.g., iFinD, Yahoo Finance, quote cards) as the data layer.
 
 ## Field Mapping

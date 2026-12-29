@@ -28,9 +28,10 @@ Score each 1-5 (1=weak, 5=strong):
 | 7. Balance Sheet | Net cash, leverage | Offshore debt, USD bond exposure |
 | 8. Governance Risk | Related-party transactions | WVR, VIE, HK Code compliance |
 
-Overall score = average of 8 dimensions.
+Average only complete profiles. Higher means stronger, including lower concentration, leverage and governance risk.
 
 ### Step 4: Present
+Follow [eight-axis rules](../../docs/octagon.md). Lead with the takeaway, then provide the four-way radar and comparison table. The evidence below supplements the chart.
 ```
 | Dimension | Score (1-5) | Evidence | Risk Flag |
 |-----------|-------------|----------|-----------|
@@ -45,7 +46,7 @@ Add "HK Structure Alert" section if applicable:
 - PRC red chip: state influence assessment
 
 ## Important Notes
-- Token: respect depth setting from style.md; present scorecard first, drill-down on request
+- Token: respect depth setting from style.md; present takeaway first, drill-down on request
 - HK-specific: flag VIE/WVR/PRC red-chip structure explicitly; these are non-standard vs US GAAP
 - Use disclosed segment revenue from AR; do not estimate segment splits
 - Max 2 parallel calls per step

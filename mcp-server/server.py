@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """
 Fintech Research MCP Server
-100% free, self-hosted. Consolidates institutional-grade data into a single local MCP.
+Self-hosted stdio tools. External providers require --online.
 Data: yfinance (HK+US), HKEX, FRED, NewsAPI, RSS, SEC EDGAR.
 """
 

@@ -12,6 +12,10 @@
 
 </div>
 
+Copilot 建造 Agent 时只上传以下任一文件。本地 MCP 默认离线。
+
+**[SKILL.md](https://github.com/fredtai/fintech-equity-research/releases/latest/download/SKILL.md) · [copilot-skill.zip](https://github.com/fredtai/fintech-equity-research/releases/latest/download/copilot-skill.zip)**　｜　[八维同行对标 / Radar](https://github.com/fredtai/fintech-equity-research/releases/latest/download/octagon.html) · [MCP --online](SECURITY.md)
+
 为股票分析师、投资组合团队和金融应用开发者设计。把美股、港股与 A 股放在同一套研究流程里，逐项说明数据来源、会计口径和估值假设。
 
 **[下载多语言工作台](https://github.com/fredtai/fintech-equity-research/releases/latest/download/global-workbench.html) · [团队试点](docs/pilot.md)**
@@ -58,7 +62,7 @@ python -m pip install -r requirements.txt
 
 ## 来源与范围
 
-23 个 MCP 工具涵盖研究规划、财报、公告、宏观、行业比较及监控。FRED CSV 和个股新闻支持免密钥访问。SEC 可能限制请求，备用索引不等于原文核验。行业归属与可比样本需要提供证据。数据供应商的使用许可与代码许可分别适用。
+22 个 MCP 工具涵盖研究规划、财报、公告、宏观、行业比较及监控。FRED CSV 和个股新闻支持免密钥访问。SEC 可能限制请求，备用索引不等于原文核验。行业归属与可比样本需要提供证据。数据供应商的使用许可与代码许可分别适用。
 
 [Data sources](docs/data-sources.zh-CN.md) · [Live checks](https://github.com/fredtai/fintech-equity-research/actions/workflows/live.yml) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 

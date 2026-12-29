@@ -121,11 +121,11 @@ def _newsapi(query, limit):
         "sortBy": "publishedAt",
         "pageSize": min(limit, 20),  # NewsAPI max is 100
         "language": "en",
-        "apiKey": key,
     }
 
     resp = _session.get(
         _NEWSAPI_URL,
+        headers={"X-Api-Key": key},
         params=params,
         timeout=30,
         verify=True,

@@ -61,7 +61,7 @@ Most contributions are skill cards. Add a workflow only when there's a specific 
 
 ## Step 1 — [Stage name]
 
-[Description of what to do, with concrete MCP tool calls like `get_ticker_info("0700.HK")`, `get_price_history("AAPL", period="1y")`, or `run_sql` queries against the local cache.]
+- Use `get_annual_financials(ticker)` only with network authorization, otherwise ask for supplied statements.
 
 ```sql
 SELECT ...

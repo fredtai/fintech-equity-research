@@ -12,7 +12,7 @@ Confirm ticker and period (default: latest 3 fiscal years). Ask: "Focus on a spe
 ### Step 2: Gather data
 Run in parallel (max 2 calls):
 - `get_ticker_info(ticker=ticker)` — key financials, shares outstanding
-- `run_sql(query="SELECT * FROM financials WHERE ticker = :ticker ORDER BY fiscal_year DESC LIMIT 3")` — detailed line items
+- Use `get_annual_financials(ticker)` only with network authorization, otherwise ask for supplied statements.
 
 Then if needed:
 - `get_hkex_disclosures(ticker=ticker, type="annual_report", limit=2)` — for notes to accounts

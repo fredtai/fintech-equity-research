@@ -1,6 +1,6 @@
 # MCP 工具參考
 
-所有工具透過本地 MCP 伺服器（`mcp-server/server.py`）暴露，由任意支援 MCP 的本機 Agent 透過 stdio 傳輸層呼叫。全部工具僅使用免費資料來源。
+預設僅開放 9 個本機工具。加 `--online` 開放 13 個資料工具。
 
 ## 工具清單
 
@@ -17,7 +17,6 @@
 | `benchmark_history` | Yahoo Finance | Annual | US / CN auto | 5 FY | — |
 | `industry_benchmark` | [Peer inputs](industries/README.md) | Local | ✓ | 200 | — |
 | `industry_valuation` | [Models](industries/README.md) | Local | ✓ | — | — |
-| `run_sql` | yfinance + SQLite | 開源 | 是 | 不適用 | — |
 | `get_ticker_info` | yfinance | 公開數據 | 是 | 禮貌訪問 | 24h |
 | `get_price_history` | yfinance | 公開數據 | 是 | 禮貌訪問 | 1h |
 | `get_sec_filings` | SEC EDGAR | 免費官方 API | 否（僅美股） | 10 次/秒 | — |
@@ -31,12 +30,6 @@
 | `get_ah_spread` | yfinance | 公開數據 | 是 | 每次最多 10 檔 | 1h |
 
 ## 工具詳情
-
-### run_sql
-唯讀查詢本機 SQLite 快取，最多回傳 20 列。
-- **輸入**：SQL 查詢字串
-- **輸出**：JSON 結果集
-- **用途**：跨標的複雜篩選、歷史對比
 
 ### get_ticker_info
 獲取標的靜態資訊（公司概況、產業、市值等）。

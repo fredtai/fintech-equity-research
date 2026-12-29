@@ -4,7 +4,8 @@ description: Plan US, Hong Kong and mainland China stock research, interpret fin
 compatibility: Offline analysis by default. Live data requires network access and explicit local MCP server startup with --online.
 allowed-tools: Read mcp__fintech-equity-data__get_ticker_info mcp__fintech-equity-data__get_price_history mcp__fintech-equity-data__get_sec_filings mcp__fintech-equity-data__get_hkex_disclosures mcp__fintech-equity-data__get_macro_data mcp__fintech-equity-data__get_news_signals mcp__fintech-equity-data__fiscal_calendar mcp__fintech-equity-data__batch_ticker_info mcp__fintech-equity-data__get_ah_spread mcp__fintech-equity-data__get_service_metrics mcp__fintech-equity-data__cross_check_financials mcp__fintech-equity-data__get_annual_financials mcp__fintech-equity-data__statement_versions mcp__fintech-equity-data__run_research mcp__fintech-equity-data__compare_valuations mcp__fintech-equity-data__valuation_backtest mcp__fintech-equity-data__plan_research mcp__fintech-equity-data__resolve_industry mcp__fintech-equity-data__peer_universe mcp__fintech-equity-data__benchmark_history mcp__fintech-equity-data__industry_benchmark mcp__fintech-equity-data__industry_valuation
 license: Apache-2.0
-version: 3.7.0
+# Data and dependency provenance for fiscal_calendar.json, us_tickers.json and securities.csv is recorded in LICENSES.md.
+version: 3.8.0
 displayName: Fintech Equity Research
 author: fredtai
 tags:
@@ -55,6 +56,8 @@ metadata:
 ---
 
 # Fintech Equity Research Toolkit
+
+**Permission boundary** — Work from user-supplied material by default. Only invoke data tools explicitly enabled for the session. For local live data, the operator must add `--online` to the MCP startup arguments. Never install software or enable providers automatically.
 
 A free, self-hosted equity research agent for US · HK · CN markets. Works in two modes: **MCP mode** (local agents — a local `fintech-equity-data` server supplies data) and **hosted mode** (cloud agents — the host's own market-data plugin supplies the same fields; methodology is unchanged, see `skills/_shared/data-access.md`). Core valuation/forensic engines are pure Python stdlib — zero dependencies.
 
@@ -137,7 +140,7 @@ docs/               ← architecture.md · data-sources.md · tools.md
 ## Setup
 
 - **Local agents (MCP mode)**: `pip install -r requirements.txt`, then register the server from `.mcp.json` (or `uv run mcp-server/server.py`). Optional keys via env only: `FRED_API_KEY`, `NEWS_API_KEY`.
-- **Hosted agents**: install this skill package; data comes from the host's market-data plugin per `skills/_shared/data-access.md`.
+- **Hosted agents**: Use supplied evidence by default. Hosted data plugins require independent authorization. For Copilot upload only the standalone release SKILL.md or copilot-skill.zip.
 
 ## Personalization
 
