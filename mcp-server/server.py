@@ -4,10 +4,13 @@ Fintech Research MCP Server
 100% free, self-hosted. Consolidates institutional-grade data into a single local MCP.
 Data: yfinance (HK+US), HKEX, FRED, NewsAPI, RSS, SEC EDGAR.
 """
+
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import closing
+from threading import BoundedSemaphore, Lock
+from collections import deque
+from time import monotonic
 from pathlib import Path
 
 DIR = os.path.dirname(os.path.abspath(__file__))
@@ -15,7 +18,7 @@ sys.path.insert(0, DIR)
 sys.path.insert(1, str(Path(DIR).parent))
 
 from scripts.planner import plan
-from scripts.workflow import compare_models, execute
+from scripts.workflow import compare_models, _execute
 from scripts.universe import universe, history
 from scripts.industry import benchmark, sector_value, resolve
 
@@ -35,11 +38,25 @@ from fiscal_utils import fiscal_calendar_tool
 try:
     from mcp.server.fastmcp import FastMCP
 except ImportError:
-    print("ERROR: mcp package not installed. Install compatible dependencies with pip install -r requirements.txt", file=sys.stderr)
+    print(
+        "ERROR: mcp package not installed. Install compatible dependencies with pip install -r requirements.txt",
+        file=sys.stderr,
+    )
     sys.exit(1)
 
 mcp = FastMCP("fintech-equity-data")
-cache = Cache(db_path=os.path.join(DIR, "cache.db"))
+ONLINE = __name__ == "__main__" and sys.argv[1:] == ["--online"]
+cache = Cache(db_path=os.path.join(DIR, "cache.db") if ONLINE else ":memory:")
+_batch_slots = BoundedSemaphore(2)
+_batch_times = deque()
+_batch_lock = Lock()
+
+
+def network_tool(fn):
+    """Only an explicit process launch flag exposes network tools via MCP."""
+    return mcp.tool()(fn) if ONLINE else fn
+
+
 ds = UnifiedDataSource(cache)
 _batch_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="quote")
 
@@ -50,22 +67,29 @@ import re
 
 _TICKER_RE = re.compile(r"^[A-Za-z0-9.\-]{1,20}$")
 _STOCK_CODE_RE = re.compile(r"^\d{1,6}$")
-_ALLOWED_PERIODS = {"1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "ytd", "max"}
+_ALLOWED_PERIODS = {
+    "1d",
+    "5d",
+    "1mo",
+    "3mo",
+    "6mo",
+    "1y",
+    "2y",
+    "5y",
+    "10y",
+    "ytd",
+    "max",
+}
 _ALLOWED_INTERVALS = {"1d", "5d", "1wk", "1mo", "3mo"}
 _ALLOWED_SOURCES = {"newsapi", "rss", "yahoo"}
-_READONLY_SQL = re.compile(r"^\s*(select|with|explain|pragma)\b", re.IGNORECASE)
-_FORBIDDEN_SQL = re.compile(
-    r"\b(insert|update|delete|drop|alter|create|replace|attach|detach|vacuum|reindex)\b",
-    re.IGNORECASE,
-)
 
 
 def _valid_ticker(t: str) -> bool:
-    return isinstance(t, str) and bool(_TICKER_RE.match(t))
+    return isinstance(t, str) and bool(_TICKER_RE.fullmatch(t))
 
 
 def _valid_stock_code(s: str) -> bool:
-    return isinstance(s, str) and bool(_STOCK_CODE_RE.match(s))
+    return isinstance(s, str) and bool(_STOCK_CODE_RE.fullmatch(s))
 
 
 def _clamp_limit(limit, lo=1, hi=50):
@@ -75,33 +99,7 @@ def _clamp_limit(limit, lo=1, hi=50):
         return lo
 
 
-@mcp.tool()
-def run_sql(query: str, params: list = None) -> dict:
-    """Execute read-only SQL against cached data. Max 20 rows returned."""
-    import sqlite3
-
-    if not isinstance(query, str) or not query.strip():
-        return {"error": "query must be a non-empty string", "rows": [], "row_count": 0}
-    if _FORBIDDEN_SQL.search(query):
-        return {"error": "write statements are not allowed (read-only tool)", "rows": [], "row_count": 0}
-    if not _READONLY_SQL.match(query):
-        return {"error": "only SELECT/WITH/EXPLAIN/PRAGMA statements allowed", "rows": [], "row_count": 0}
-    if ";" in query.strip().rstrip(";"):
-        return {"error": "multiple statements not allowed", "rows": [], "row_count": 0}
-    try:
-        uri = (Path(DIR) / "cache.db").resolve().as_uri() + "?mode=ro"
-        with closing(sqlite3.connect(uri, uri=True)) as conn:
-            conn.execute("PRAGMA query_only=ON")
-            conn.row_factory = sqlite3.Row
-            cursor = conn.execute(query, params or [])
-            columns = [d[0] for d in cursor.description or ()]
-            rows = [dict(row) for row in cursor.fetchmany(20)]
-            return {"columns": columns, "rows": rows, "row_count": len(rows)}
-    except Exception as e:
-        return {"error": str(e), "rows": [], "row_count": 0}
-
-
-@mcp.tool()
+@network_tool
 def get_ticker_info(ticker: str) -> dict:
     """Get company fundamentals for a ticker. Supports .HK for HK equities."""
     if not _valid_ticker(ticker):
@@ -109,7 +107,7 @@ def get_ticker_info(ticker: str) -> dict:
     return ds.get_ticker_info(ticker)
 
 
-@mcp.tool()
+@network_tool
 def get_price_history(ticker: str, period: str = "1y", interval: str = "1d") -> dict:
     """Get OHLCV price history. Max 100 rows for token efficiency."""
     if not _valid_ticker(ticker):
@@ -121,29 +119,47 @@ def get_price_history(ticker: str, period: str = "1y", interval: str = "1d") -> 
     return ds.get_price_history(ticker, period, interval)
 
 
-@mcp.tool()
-def get_sec_filings(ticker: str, form_types: list = None, limit: int = 5, source: str = "edgar") -> dict:
+@network_tool
+def get_sec_filings(
+    ticker: str, form_types: list = None, limit: int = 5, source: str = "edgar"
+) -> dict:
     """Search SEC EDGAR filings. US equities only."""
     if not _valid_ticker(ticker):
         return {"error": "invalid ticker format"}
     if source in ("yahoo", "submissions"):
-        return measure(source+"_filings", supplements.filings, ticker, form_types, _clamp_limit(limit), source)
+        return measure(
+            source + "_filings",
+            supplements.filings,
+            ticker,
+            form_types,
+            _clamp_limit(limit),
+            source,
+        )
     if source != "edgar":
         return {"error": "Expected edgar, submissions or yahoo"}
-    return measure("search_filings", search_filings, ticker, form_types, _clamp_limit(limit))
+    return measure(
+        "search_filings", search_filings, ticker, form_types, _clamp_limit(limit)
+    )
 
 
-@mcp.tool()
+@network_tool
 def get_hkex_disclosures(
     stock_code: str, category: str = "announcements", since: str = None, limit: int = 5
 ) -> dict:
     """Search HKEX disclosure announcements. Free public access."""
     if not _valid_stock_code(stock_code):
         return {"error": "stock_code must be 1-6 digits, e.g. '0700'"}
-    return measure("search_disclosures", search_disclosures, stock_code, category, since, _clamp_limit(limit))
+    return measure(
+        "search_disclosures",
+        search_disclosures,
+        stock_code,
+        category,
+        since,
+        _clamp_limit(limit),
+    )
 
 
-@mcp.tool()
+@network_tool
 def get_macro_data(series_id: str, start_date: str = None) -> dict:
     """Get FRED macroeconomic data. Free official API."""
     if not isinstance(series_id, str) or not re.match(r"^[A-Z0-9_]{2,30}$", series_id):
@@ -151,13 +167,15 @@ def get_macro_data(series_id: str, start_date: str = None) -> dict:
     return measure("fred_get_series", fred_get_series, series_id, start_date)
 
 
-@mcp.tool()
+@network_tool
 def get_news_signals(query: str, source: str = "newsapi", limit: int = 5) -> dict:
     """Get news with sentiment analysis. Free tier."""
     if not isinstance(query, str) or not (1 <= len(query) <= 200):
         return {"error": "query must be a string of 1-200 chars"}
     if source not in _ALLOWED_SOURCES:
         return {"error": f"source must be one of {sorted(_ALLOWED_SOURCES)}"}
+    if source == "yahoo" and not _valid_ticker(query):
+        return {"error": "Expected issuer symbol"}
     return measure("get_news", get_news, query, source, _clamp_limit(limit))
 
 
@@ -175,7 +193,7 @@ def fiscal_calendar(
     return fiscal_calendar_tool(action, ticker, fiscal_year, quarter)
 
 
-@mcp.tool()
+@network_tool
 def batch_ticker_info(tickers: list) -> dict:
     """Batch query up to 10 tickers. Token-optimized."""
     if not isinstance(tickers, list) or not tickers:
@@ -183,7 +201,25 @@ def batch_ticker_info(tickers: list) -> dict:
     clean = [t for t in tickers[:10] if _valid_ticker(t)]
     if not clean:
         return {"error": "no valid tickers provided"}
-    futures = {t: _batch_pool.submit(ds.get_ticker_info, t) for t in dict.fromkeys(clean)}
+    if not _batch_slots.acquire(blocking=False):
+        return {"error": "Batch capacity reached"}
+    try:
+        with _batch_lock:
+            now = monotonic()
+            while _batch_times and now - _batch_times[0] >= 60:
+                _batch_times.popleft()
+            if len(_batch_times) >= 12:
+                return {"error": "Batch limit reached, retry later"}
+            _batch_times.append(now)
+        return _quotes(clean)
+    finally:
+        _batch_slots.release()
+
+
+def _quotes(clean):
+    futures = {
+        t: _batch_pool.submit(ds.get_ticker_info, t) for t in dict.fromkeys(clean)
+    }
     by_ticker = {}
     for ticker, future in futures.items():
         try:
@@ -194,7 +230,7 @@ def batch_ticker_info(tickers: list) -> dict:
     return {"results": results, "count": len(results)}
 
 
-@mcp.tool()
+@network_tool
 def get_ah_spread(h_ticker: str) -> dict:
     """Calculate A-H share premium/discount. Requires .HK ticker."""
     if not _valid_ticker(h_ticker):
@@ -208,19 +244,27 @@ def get_service_metrics() -> dict:
     return snapshot()
 
 
-@mcp.tool()
-def cross_check_financials(ticker: str, source: str = 'sec', year: int | None = None) -> dict:
+@network_tool
+def cross_check_financials(
+    ticker: str, source: str = "sec", year: int | None = None
+) -> dict:
     """Check Yahoo against latest SEC (no year), microsoft (MSFT FY2024/25), apple (AAPL FY2024/25) or eastmoney (CN FY, specify year)."""
     if not _valid_ticker(ticker):
         return {"error": "invalid ticker format"}
     if source != "sec":
-        return measure("annual_control", reported.check, ticker.upper().replace(".SH", ".SS"), source, year)
+        return measure(
+            "annual_control",
+            reported.check,
+            ticker.upper().replace(".SH", ".SS"),
+            source,
+            year,
+        )
     if year is not None:
-        return {"status":"unavailable", "error":"SEC check covers latest filing only"}
+        return {"status": "unavailable", "error": "SEC check covers latest filing only"}
     return measure("financials", check_statement, ticker.upper())
 
 
-@mcp.tool()
+@network_tool
 def get_annual_financials(ticker: str) -> dict:
     """Yahoo annual financial statements, single source, unverified by SEC."""
     if not _valid_ticker(ticker):
@@ -228,40 +272,59 @@ def get_annual_financials(ticker: str) -> dict:
     return measure("annual_financials", supplements.financials, ticker)
 
 
-@mcp.tool()
-def statement_versions(ticker: str, refresh: bool=False, as_of: str | None=None) -> dict:
+@network_tool
+def statement_versions(
+    ticker: str, refresh: bool = False, as_of: str | None = None
+) -> dict:
     """Read latest 100 local annual observations. Explicit refresh archives Yahoo changes, not confirmed restatements."""
     if not _valid_ticker(ticker) or (refresh and as_of is not None):
-        return {"error":"Invalid ticker or historical refresh"}
-    ticker=ticker.upper().replace(".SH",".SS")
+        return {"error": "Invalid ticker or historical refresh"}
+    ticker = ticker.upper().replace(".SH", ".SS")
     try:
-        return versions(Path(DIR)/"statements.db",ticker,get_annual_financials(ticker) if refresh else None,as_of)
-    except (ValueError,KeyError,TypeError):
-        return {"error":"Invalid annual observation"}
+        return versions(
+            Path(DIR) / "statements.db",
+            ticker,
+            get_annual_financials(ticker) if refresh else None,
+            as_of,
+        )
+    except (ValueError, KeyError, TypeError):
+        return {"error": "Invalid annual observation"}
 
-@mcp.tool()
-def run_research(query: str, year: int, inputs: dict | None=None) -> dict:
+
+@network_tool
+def run_research(query: str, year: int, inputs: dict | None = None) -> dict:
     """Execute one annual workflow. Review blocked, review and host_required tasks before proceeding."""
     try:
-        return execute(query,year,inputs,cross_check_financials,get_annual_financials)
-    except (TypeError,KeyError,ValueError,AttributeError,OverflowError) as exc:
-        return {"error":str(exc)}
+        return _execute(
+            query,
+            year,
+            inputs,
+            check=cross_check_financials,
+            annual=get_annual_financials,
+        )
+    except (TypeError, KeyError, ValueError, AttributeError, OverflowError) as exc:
+        return {"error": str(exc)}
+
 
 @mcp.tool()
 def compare_valuations(industry: str, rows: list[dict]) -> dict:
     """Compare DDM and justified P/B with paired assumptions and the same outcome dates."""
     try:
-        return compare_models(industry,rows)
-    except (TypeError,KeyError,ValueError,AttributeError,OverflowError):
-        return {"error":"Check paired financial-sector assumptions and outcomes"}
+        return compare_models(industry, rows)
+    except (TypeError, KeyError, ValueError, AttributeError, OverflowError):
+        return {"error": "Check paired financial-sector assumptions and outcomes"}
+
 
 @mcp.tool()
 def valuation_backtest(industry: str, rows: list[dict]) -> dict:
     """Score archived model inputs against later per-share prices. See docs/history.md for row format."""
     try:
-        return backtest(industry,rows)
-    except (KeyError,ValueError,TypeError,AttributeError,OverflowError):
-        return {"error":"Check dates, supported model, numeric assumptions and provenance"}
+        return backtest(industry, rows)
+    except (KeyError, ValueError, TypeError, AttributeError, OverflowError):
+        return {
+            "error": "Check dates, supported model, numeric assumptions and provenance"
+        }
+
 
 @mcp.tool()
 def plan_research(query: str, context: dict = None) -> dict:
@@ -276,9 +339,9 @@ def plan_research(query: str, context: dict = None) -> dict:
 def resolve_industry(market: str, standard: str, code: str) -> dict:
     """Map a local classification to a candidate group, metric set and model. Confirm broad codes."""
     try:
-        return resolve(market,standard,code)
+        return resolve(market, standard, code)
     except ValueError as exc:
-        return {"error":str(exc)}
+        return {"error": str(exc)}
 
 
 @mcp.tool()
@@ -290,12 +353,14 @@ def peer_universe(ticker: str, markets: list[str] | None = None) -> dict:
         return {"error": str(exc)}
 
 
-@mcp.tool()
+@network_tool
 def benchmark_history(ticker: str, metric: str, years: list[int]) -> dict:
     """Retrospective single-source FY metrics for the current US or CN auto sample, up to five years."""
     try:
-        result=measure("benchmark_history",history,ticker,metric,years,get_annual_financials)
-        result["walk_forward"]=walk_forward(result["series"])
+        result = measure(
+            "benchmark_history", history, ticker, metric, years, get_annual_financials
+        )
+        result["walk_forward"] = walk_forward(result["series"])
         return result
     except ValueError as exc:
         return {"error": str(exc)}
@@ -304,22 +369,24 @@ def benchmark_history(ticker: str, metric: str, years: list[int]) -> dict:
 @mcp.tool()
 def industry_benchmark(target: dict, peers: list, metrics: list = None) -> dict:
     """Compare a normalized annual issuer record to other issuers. See docs/industries/README.md."""
-    if len(peers)>200:
-        return {"error":"Limit 200 peers"}
+    if len(peers) > 200:
+        return {"error": "Limit 200 peers"}
     try:
-        return benchmark(target,peers,metrics)
-    except (TypeError,ValueError) as exc:
-        return {"error":str(exc)}
+        return benchmark(target, peers, metrics)
+    except (TypeError, ValueError) as exc:
+        return {"error": str(exc)}
 
 
 @mcp.tool()
 def industry_valuation(industry: str, inputs: dict) -> dict:
     """Use sector-appropriate P/B, P/AFFO or EV/EBITDA and explicit assumptions."""
     try:
-        return sector_value(industry,inputs)
+        return sector_value(industry, inputs)
     except ValueError as exc:
-        return {"error":str(exc)}
+        return {"error": str(exc)}
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in ([], ["--online"]):
+        sys.exit("Usage: server.py [--online]")
     mcp.run(transport="stdio")

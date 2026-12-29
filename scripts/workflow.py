@@ -101,9 +101,23 @@ def verify(ticker, year, check):
     return dict(status="unavailable", attempts=attempts, score=None)
 
 
-def execute(query, year, inputs, check, annual):
+def _execute(query, year, inputs, *, check, annual):
     import re
 
+    if type(year) is not int or (
+        inputs is not None
+        and (
+            not isinstance(inputs, dict)
+            or len(inputs) > 32
+            or any(
+                not isinstance(k, str)
+                or len(k) > 64
+                or not (number(v) or (isinstance(v, str) and len(v) <= 128))
+                for k, v in inputs.items()
+            )
+        )
+    ):
+        raise ValueError("Expected integer year and bounded scalar inputs")
     p = plan(query)
     ctx = p["context"]
     if (
@@ -116,6 +130,8 @@ def execute(query, year, inputs, check, annual):
         if not re.fullmatch(rf"(?:FY\s*)?{year}年?", period, re.I):
             raise ValueError("Only one matching annual period is supported")
     ticker = ctx["tickers"][0]
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.-]{0,19}", ticker):
+        raise ValueError("Invalid symbol")
     out = {}
     for task in p["tasks"]:
         key = task["id"]

@@ -128,7 +128,7 @@ def _newsapi(query, limit):
         params=params,
         timeout=30,
         verify=True,
-        stream=True,
+        allow_redirects=False, stream=True,
     )
 
     # Size limit
@@ -171,7 +171,7 @@ def _rss_feeds(query, limit, issuer=False):
         if len(articles) >= limit:
             break
         try:
-            resp = _session.get(feed_url, timeout=15, verify=True, stream=True)
+            resp = _session.get(feed_url, timeout=15, verify=True, allow_redirects=False, stream=True)
 
             # Size limit for RSS
             content = b""

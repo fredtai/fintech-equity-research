@@ -52,8 +52,28 @@ class Transport(unittest.IsolatedAsyncioTestCase):
             config = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"][
                 "fintech-equity-data"
             ]
-            params = StdioServerParameters(
+            default = StdioServerParameters(
                 command=sys.executable, args=config["args"], cwd=tmp
+            )
+            async with stdio_client(default) as pipes, ClientSession(*pipes) as session:
+                await session.initialize()
+                self.assertEqual(
+                    {t.name for t in (await session.list_tools()).tools},
+                    {
+                        "industry_benchmark",
+                        "resolve_industry",
+                        "fiscal_calendar",
+                        "get_service_metrics",
+                        "peer_universe",
+                        "compare_valuations",
+                        "industry_valuation",
+                        "plan_research",
+                        "valuation_backtest",
+                    },
+                )
+            self.assertFalse((Path(tmp) / "mcp-server/cache.db").exists())
+            params = StdioServerParameters(
+                command=sys.executable, args=config["args"] + ["--online"], cwd=tmp
             )
             async with stdio_client(params) as pipes, ClientSession(*pipes) as session:
                 await session.initialize()
@@ -61,7 +81,6 @@ class Transport(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(
                     names,
                     {
-                        "run_sql",
                         "get_ticker_info",
                         "get_price_history",
                         "get_sec_filings",
@@ -114,20 +133,24 @@ class Tools(unittest.TestCase):
         self.assertIn("error", server.fiscal_calendar("quarter_end", "9988.HK"))
         self.assertIn("error", server.fiscal_calendar("get", "UNKNOWN"))
 
-    def test_sql(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "DIR", tmp):
-            data_cache.Cache(Path(tmp) / "cache.db")
-            self.assertIn("error", server.run_sql("DELETE FROM cache"))
-            self.assertIn("error", server.run_sql("PRAGMA user_version=42"))
-            self.assertEqual(
-                server.run_sql("SELECT ? AS n", [123])["rows"], [{"n": 123}]
-            )
-            self.assertEqual(
-                server.run_sql(
-                    "WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<30) SELECT x FROM n"
-                )["row_count"],
-                20,
-            )
+    def test_no_sql(self):
+        self.assertFalse(hasattr(server, "run_sql"))
+
+    def test_batch_limits(self):
+        from collections import deque
+
+        with (
+            patch.object(server, "_batch_times", deque()),
+            patch.object(server, "_quotes", return_value={"count": 1}),
+            patch.object(server, "monotonic", return_value=10) as clock,
+        ):
+            for _ in range(12):
+                self.assertEqual(server.batch_ticker_info(["MSFT"])["count"], 1)
+            self.assertIn("error", server.batch_ticker_info(["MSFT"]))
+            clock.return_value = 71
+            self.assertEqual(server.batch_ticker_info(["MSFT"])["count"], 1)
+            with server._batch_slots, server._batch_slots:
+                self.assertIn("error", server.batch_ticker_info(["MSFT"]))
 
     def test_expiration(self):
         cache = data_cache.Cache(":memory:")
@@ -388,9 +411,6 @@ class Reliability(unittest.TestCase):
             (server.fiscal_calendar, ["get", "?"]),
             (server.fiscal_calendar, ["get", "9988.HK", 1999]),
             (server.fiscal_calendar, ["get", "9988.HK", 2020, 5]),
-            (server.run_sql, [""]),
-            (server.run_sql, ["bad"]),
-            (server.run_sql, ["SELECT 1; SELECT 1"]),
             (server.cross_check_financials, ["?"]),
             (server.cross_check_financials, ["ZZZZZ"]),
         ]:

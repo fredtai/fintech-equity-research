@@ -139,7 +139,7 @@ def search_filings(ticker, form_types=None, limit=5):
                 params=params,
                 timeout=30,
                 verify=True,
-                stream=True,
+                allow_redirects=False, stream=True,
             )
 
             # Size limit

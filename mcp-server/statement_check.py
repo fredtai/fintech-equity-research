@@ -20,7 +20,7 @@ def sec_balance(ticker):
             "User-Agent": "FintechEquityResearch/3 https://github.com/fredtai/fintech-equity-research"
         },
         timeout=20,
-        stream=True,
+        allow_redirects=False, stream=True,
     ) as response:
         response.raise_for_status()
         body = bytearray()

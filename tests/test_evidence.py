@@ -137,10 +137,10 @@ class Statements(unittest.TestCase):
             r.raw = io.BytesIO(b"x" * n)
             with patch.object(reported.requests, "get", return_value=r):
                 if code == 200 and n <= 5:
-                    self.assertEqual(reported.download("test", limit=5), b"xx")
+                    self.assertEqual(reported.download(reported.CN_URL, limit=5), b"xx")
                 else:
                     with self.assertRaises(ValueError):
-                        reported.download("test", limit=5)
+                        reported.download(reported.CN_URL, limit=5)
 
     @patch.object(reported.yf, "Ticker")
     @patch.object(reported, "download")

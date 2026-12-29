@@ -140,7 +140,7 @@ def get_series(series_id, start_date=None, end_date=None, limit=100):
             params=params,
             timeout=30,
             verify=True,
-            stream=True,
+            allow_redirects=False, stream=True,
         )
 
         # Enforce size limit

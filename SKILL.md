@@ -1,6 +1,8 @@
 ---
 name: fintech-equity-research
-description: Use when the user asks about stocks, equities, valuation, earnings, financial statements, or market analysis for US, HK, or CN markets. Handles single-stock deep dives, thematic sector screening, portfolio/thesis tracking, macro landscape analysis, valuation (DCF/EPV/EVA), and forensic earnings-quality checks (Beneish/Altman). Free, self-hosted, MCP or hosted mode. 当用户询问股票、估值、财报、财报质量、选股筛选、持仓跟踪或宏观市场分析（美股/港股/A股）时使用本技能。
+description: Plan US, Hong Kong and mainland China stock research, interpret financial statements, compare peers and explain valuation assumptions. Live verification requires configured local data tools. 股票研究、财报核验、八维同行比较和估值解读。
+compatibility: Offline analysis by default. Live data requires network access and explicit local MCP server startup with --online.
+allowed-tools: Read mcp__fintech-equity-data__get_ticker_info mcp__fintech-equity-data__get_price_history mcp__fintech-equity-data__get_sec_filings mcp__fintech-equity-data__get_hkex_disclosures mcp__fintech-equity-data__get_macro_data mcp__fintech-equity-data__get_news_signals mcp__fintech-equity-data__fiscal_calendar mcp__fintech-equity-data__batch_ticker_info mcp__fintech-equity-data__get_ah_spread mcp__fintech-equity-data__get_service_metrics mcp__fintech-equity-data__cross_check_financials mcp__fintech-equity-data__get_annual_financials mcp__fintech-equity-data__statement_versions mcp__fintech-equity-data__run_research mcp__fintech-equity-data__compare_valuations mcp__fintech-equity-data__valuation_backtest mcp__fintech-equity-data__plan_research mcp__fintech-equity-data__resolve_industry mcp__fintech-equity-data__peer_universe mcp__fintech-equity-data__benchmark_history mcp__fintech-equity-data__industry_benchmark mcp__fintech-equity-data__industry_valuation
 license: Apache-2.0
 version: 3.7.0
 displayName: Fintech Equity Research
@@ -15,6 +17,9 @@ tags:
 metadata:
   data-classification: public
   network-egress:
+    - "https://www.apple.com"
+    - "https://www.microsoft.com"
+    - "https://datacenter-web.eastmoney.com"
     - "https://query1.finance.yahoo.com"
     - "https://query2.finance.yahoo.com"
     - "https://data.sec.gov"

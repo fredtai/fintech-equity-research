@@ -24,7 +24,7 @@ def filings(ticker, forms, limit, source):
                 headers={
                     "User-Agent": "FintechEquityResearch https://github.com/fredtai/fintech-equity-research"
                 },
-                stream=True,
+                allow_redirects=False, stream=True,
                 timeout=15,
             ) as response:
                 response.raise_for_status()
