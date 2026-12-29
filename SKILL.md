@@ -24,6 +24,7 @@ metadata:
     - "https://query2.finance.yahoo.com"
     - "https://data.sec.gov"
     - "https://www.sec.gov"
+    - "https://feeds.bbci.co.uk"
     - "https://www.reutersagency.com"
     - "https://www.ft.com"
     - "https://feeds.bloomberg.com"
@@ -75,7 +76,7 @@ Hosted agents can apply the generated table below. Identify ALL requested goals.
 | labor | 就业 · 非农 · payrolls · unemployment | `/landscape` | `skills/landscape/labor-market.md` | — |
 | trade | 进出口 · 出口 · trade flows · tariffs | `/landscape` | `skills/landscape/trade-flows.md` | — |
 | business | 深度分析 · 分析 · business model · moat | `/dive` | `skills/dive/business-model.md` | screen |
-| preview | 财报前瞻 · 业绩预告 · earnings preview · pre-earnings | `/dive` | `anthropic-equity-research-skills/earnings-preview/SKILL.md` | business |
+| preview | 财报前瞻 · 业绩预告 · earnings preview · pre-earnings | `/dive` | `anthropic-equity-research-skills/earnings-preview/GUIDE.md` | business |
 | earnings | 财报 · 財報 · earnings · results | `/dive` | `skills/dive/earnings-scorecard.md` | business |
 | verify | 核对 · 核验 · restatement · reconcile | `/dive` | `skills/dive/reporting-quality.md` | earnings |
 | cash | 现金流 · 現金流 · cash flow · accruals | `/dive` | `skills/dive/financial-forensics.md` | earnings, verify |
@@ -98,9 +99,9 @@ Hosted agents can apply the generated table below. Identify ALL requested goals.
 ## ⛔ Non-Negotiable Rules (MANDATORY on every analysis)
 
 1. **Latest data first.** Always use the most recently published reporting period available from the data source — never rely on memory or training data for financials, prices, or filings. State the exact period used in the Data & Sources header.
-2. **Signal Block required.** Every `/dive`, `/value`, and `/track` output MUST end with the standardized Signal Block from `skills/_shared/signal-block.md`, followed by a machine-readable JSON footer, followed by the Plain-Language Summary (普通投资者解读).
-3. **Data & Sources header.** Open every analysis with tool names, tickers, and as-of dates.
-4. **Thesis invalidation + tracking variables.** Every `/dive` and `/track` must list 3-5 key variables to monitor.
+2. Lead with a plain-language takeaway, supporting facts, downside and next disclosure to monitor. Follow `skills/_shared/output-standards.md`. Signal Block and JSON are opt-in only.
+3. Business and earnings reviews use `docs/octagon.md` with the target, eligible industry median and two same-industry leaders. Never invent ratings or close gaps in missing evidence.
+4. Cite dates, units and sources beside facts. Give a testable reason to revisit the conclusion.
 
 ## 🛠️ Command Families (5)
 

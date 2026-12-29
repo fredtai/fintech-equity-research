@@ -33,6 +33,7 @@ _NEWSAPI_URL = f"https://{_NEWSAPI_DOMAIN}/v2/everything"
 
 # RSS feeds from reputable financial news sources
 _RSS_FEEDS = [
+    ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
     ("Reuters", "https://www.reutersagency.com/feed/?taxonomy=markets&post_type=reuters-best"),
     ("Financial Times", "https://www.ft.com/?format=rss"),
     ("Bloomberg Markets", "https://feeds.bloomberg.com/markets/news.rss"),
