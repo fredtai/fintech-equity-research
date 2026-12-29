@@ -1,6 +1,6 @@
 # MCP 工具参考
 
-所有工具通过本地 MCP 服务器（`mcp-server/server.py`）暴露，由任意支持 MCP 的本地 Agent 通过 stdio 传输层调用。全部工具仅使用免费数据源。
+默认仅开放 9 个本地工具。加 `--online` 开放 13 个数据工具。见[权限说明](../SECURITY.md)。
 
 ## 工具清单
 
@@ -17,7 +17,6 @@
 | `benchmark_history` | Yahoo Finance | Annual | US / CN auto | 5 FY | — |
 | `industry_benchmark` | [Peer inputs](industries/README.md) | Local | ✓ | 200 | — |
 | `industry_valuation` | [Models](industries/README.md) | Local | ✓ | — | — |
-| `run_sql` | yfinance + SQLite | 开源 | 是 | 不适用 | — |
 | `get_ticker_info` | yfinance | 公开数据 | 是 | 礼貌访问 | 24h |
 | `get_price_history` | yfinance | 公开数据 | 是 | 礼貌访问 | 1h |
 | `get_sec_filings` | SEC EDGAR | 免费官方 API | 否（仅美股） | 10 次/秒 | — |
@@ -31,12 +30,6 @@
 | `get_ah_spread` | yfinance | 公开数据 | 是 | 每次最多 10 只 | 1h |
 
 ## 工具详情
-
-### run_sql
-只读查询本地 SQLite 缓存，最多返回 20 行。
-- **输入**：SQL 查询字符串
-- **输出**：JSON 结果集
-- **用途**：跨标的复杂筛选、历史对比
 
 ### get_ticker_info
 获取标的静态信息（公司概况、行业、市值等）。

@@ -73,6 +73,10 @@ jobs:
         run: |
           sha256sum -c ../dist/research.zip.sha256
           cmp research.zip.sha256 ../dist/research.zip.sha256
+          sha256sum -c SKILL.md.sha256 copilot-skill.zip.sha256 octagon.html.sha256
+          unzip -p copilot-skill.zip SKILL.md | cmp - SKILL.md
+          cmp SKILL.md ../docs/copilot.md
+          cmp octagon.html ../docs/octagon.html
           unzip -q research.zip
           cd fintech-equity-research
           test -s .mcp.json

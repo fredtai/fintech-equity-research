@@ -1,8 +1,11 @@
 ---
 name: fintech-equity-research
-description: Use when the user asks about stocks, equities, valuation, earnings, financial statements, or market analysis for US, HK, or CN markets. Handles single-stock deep dives, thematic sector screening, portfolio/thesis tracking, macro landscape analysis, valuation (DCF/EPV/EVA), and forensic earnings-quality checks (Beneish/Altman). Free, self-hosted, MCP or hosted mode. 当用户询问股票、估值、财报、财报质量、选股筛选、持仓跟踪或宏观市场分析（美股/港股/A股）时使用本技能。
+description: Plan US, Hong Kong and mainland China stock research, interpret financial statements, compare peers and explain valuation assumptions. Live verification requires configured local data tools. 股票研究、财报核验、八维同行比较和估值解读。
+compatibility: Offline analysis by default. Live data requires network access and explicit local MCP server startup with --online.
+allowed-tools: Read mcp__fintech-equity-data__get_ticker_info mcp__fintech-equity-data__get_price_history mcp__fintech-equity-data__get_sec_filings mcp__fintech-equity-data__get_hkex_disclosures mcp__fintech-equity-data__get_macro_data mcp__fintech-equity-data__get_news_signals mcp__fintech-equity-data__fiscal_calendar mcp__fintech-equity-data__batch_ticker_info mcp__fintech-equity-data__get_ah_spread mcp__fintech-equity-data__get_service_metrics mcp__fintech-equity-data__cross_check_financials mcp__fintech-equity-data__get_annual_financials mcp__fintech-equity-data__statement_versions mcp__fintech-equity-data__run_research mcp__fintech-equity-data__compare_valuations mcp__fintech-equity-data__valuation_backtest mcp__fintech-equity-data__plan_research mcp__fintech-equity-data__resolve_industry mcp__fintech-equity-data__peer_universe mcp__fintech-equity-data__benchmark_history mcp__fintech-equity-data__industry_benchmark mcp__fintech-equity-data__industry_valuation
 license: Apache-2.0
-version: 3.7.0
+# Data and dependency provenance for fiscal_calendar.json, us_tickers.json and securities.csv is recorded in LICENSES.md.
+version: 3.8.0
 displayName: Fintech Equity Research
 author: fredtai
 tags:
@@ -15,10 +18,14 @@ tags:
 metadata:
   data-classification: public
   network-egress:
+    - "https://www.apple.com"
+    - "https://www.microsoft.com"
+    - "https://datacenter-web.eastmoney.com"
     - "https://query1.finance.yahoo.com"
     - "https://query2.finance.yahoo.com"
     - "https://data.sec.gov"
     - "https://www.sec.gov"
+    - "https://feeds.bbci.co.uk"
     - "https://www.reutersagency.com"
     - "https://www.ft.com"
     - "https://feeds.bloomberg.com"
@@ -50,6 +57,8 @@ metadata:
 
 # Fintech Equity Research Toolkit
 
+**Permission boundary** — Work from user-supplied material by default. Only invoke data tools explicitly enabled for the session. For local live data, the operator must add `--online` to the MCP startup arguments. Never install software or enable providers automatically.
+
 A free, self-hosted equity research agent for US · HK · CN markets. Works in two modes: **MCP mode** (local agents — a local `fintech-equity-data` server supplies data) and **hosted mode** (cloud agents — the host's own market-data plugin supplies the same fields; methodology is unchanged, see `skills/_shared/data-access.md`). Core valuation/forensic engines are pure Python stdlib — zero dependencies.
 
 ---
@@ -70,7 +79,7 @@ Hosted agents can apply the generated table below. Identify ALL requested goals.
 | labor | 就业 · 非农 · payrolls · unemployment | `/landscape` | `skills/landscape/labor-market.md` | — |
 | trade | 进出口 · 出口 · trade flows · tariffs | `/landscape` | `skills/landscape/trade-flows.md` | — |
 | business | 深度分析 · 分析 · business model · moat | `/dive` | `skills/dive/business-model.md` | screen |
-| preview | 财报前瞻 · 业绩预告 · earnings preview · pre-earnings | `/dive` | `anthropic-equity-research-skills/earnings-preview/SKILL.md` | business |
+| preview | 财报前瞻 · 业绩预告 · earnings preview · pre-earnings | `/dive` | `anthropic-equity-research-skills/earnings-preview/GUIDE.md` | business |
 | earnings | 财报 · 財報 · earnings · results | `/dive` | `skills/dive/earnings-scorecard.md` | business |
 | verify | 核对 · 核验 · restatement · reconcile | `/dive` | `skills/dive/reporting-quality.md` | earnings |
 | cash | 现金流 · 現金流 · cash flow · accruals | `/dive` | `skills/dive/financial-forensics.md` | earnings, verify |
@@ -93,9 +102,9 @@ Hosted agents can apply the generated table below. Identify ALL requested goals.
 ## ⛔ Non-Negotiable Rules (MANDATORY on every analysis)
 
 1. **Latest data first.** Always use the most recently published reporting period available from the data source — never rely on memory or training data for financials, prices, or filings. State the exact period used in the Data & Sources header.
-2. **Signal Block required.** Every `/dive`, `/value`, and `/track` output MUST end with the standardized Signal Block from `skills/_shared/signal-block.md`, followed by a machine-readable JSON footer, followed by the Plain-Language Summary (普通投资者解读).
-3. **Data & Sources header.** Open every analysis with tool names, tickers, and as-of dates.
-4. **Thesis invalidation + tracking variables.** Every `/dive` and `/track` must list 3-5 key variables to monitor.
+2. Lead with a plain-language takeaway, supporting facts, downside and next disclosure to monitor. Follow `skills/_shared/output-standards.md`. Signal Block and JSON are opt-in only.
+3. Business and earnings reviews use `docs/octagon.md` with the target, eligible industry median and two same-industry leaders. Never invent ratings or close gaps in missing evidence.
+4. Cite dates, units and sources beside facts. Give a testable reason to revisit the conclusion.
 
 ## 🛠️ Command Families (5)
 
@@ -131,7 +140,7 @@ docs/               ← architecture.md · data-sources.md · tools.md
 ## Setup
 
 - **Local agents (MCP mode)**: `pip install -r requirements.txt`, then register the server from `.mcp.json` (or `uv run mcp-server/server.py`). Optional keys via env only: `FRED_API_KEY`, `NEWS_API_KEY`.
-- **Hosted agents**: install this skill package; data comes from the host's market-data plugin per `skills/_shared/data-access.md`.
+- **Hosted agents**: Use supplied evidence by default. Hosted data plugins require independent authorization. For Copilot upload only the standalone release SKILL.md or copilot-skill.zip.
 
 ## Personalization
 

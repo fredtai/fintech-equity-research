@@ -11,13 +11,13 @@ Licensed under the Apache License, Version 2.0.
 ### Anthropic Equity Research Skills
 - **Source**: Adapted from `anthropics/financial-services` equity-research skill collection
 - **License**: Apache License 2.0
-- **Usage**: Vendored and adapted for HK equity support; original structure preserved
+- **Usage**: Vendored and adapted for HK equity support; subguides renamed GUIDE.md
 
 ### yfinance
 - **Source**: https://github.com/ranaroussi/yfinance
-- **License**: MIT License
+- **License**: Apache-2.0 (1.9.0)
 - **Usage**: Python library for accessing Yahoo Finance market data
-- **Free basis**: Open-source MIT-licensed library accessing publicly available market data
+- **Free basis**: Library license does not grant market data rights
 
 ### FRED API
 - **Source**: https://fred.stlouisfed.org/
@@ -54,4 +54,4 @@ Licensed under the Apache License, Version 2.0.
 
 ## Data Disclaimer
 
-All financial data provided by this toolkit is sourced from free, publicly available APIs and websites. Data accuracy and timeliness depend on the respective providers. This toolkit is for research and educational purposes only and does not constitute investment advice.
+Provider terms and fees may apply. See LICENSES.md. Data accuracy and timeliness depend on the respective providers. This toolkit is for research and educational purposes only and does not constitute investment advice.

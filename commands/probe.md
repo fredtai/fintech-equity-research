@@ -30,8 +30,8 @@ End with: *"Or just describe what you want — I'll pick the right lens."*
 - 1 / themes → `skills/probe/themes.md`
 - 2 / supply-chain → `skills/probe/supply-chain.md`
 - 3 / alt-plays → `skills/probe/alt-plays.md`
-- 4 / sector-overview → `anthropic-equity-research-skills/sector-overview/SKILL.md`
-- 5 / idea-generation → `anthropic-equity-research-skills/idea-generation/SKILL.md`
+- 4 / sector-overview → `anthropic-equity-research-skills/sector-overview/GUIDE.md`
+- 5 / idea-generation → `anthropic-equity-research-skills/idea-generation/GUIDE.md`
 - Free-text → match to closest skill; ask one clarifying question only if ambiguous.
 
 Read the chosen file and execute its workflow. All probe outputs open with the Data & Sources header and end with a plain-language summary (`skills/_shared/output-standards.md`).

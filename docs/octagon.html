@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>八维同行对标 · Equity Research</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f3f6f8;
+      color: #142d40;
+      margin: 0;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      margin: auto;
+      padding: 30px 4%;
+      max-width: 1350px;
+    }
+    header,
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    small {
+      letter-spacing: 2px;
+      color: #126b65;
+      font-weight: bold;
+    }
+    h1 {
+      margin: 5px 0;
+      font-size: 29px;
+    }
+    p {
+      margin: 6px 0;
+      color: #516574;
+      overflow-wrap: anywhere;
+    }
+    button,
+    summary {
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+    }
+    button {
+      background: white;
+      border: 1px solid #d4dfe4;
+      color: inherit;
+      padding: 7px 13px;
+      border-radius: 9px;
+    }
+    nav button[aria-pressed="true"],
+    #apply {
+      background: #13354b;
+      color: white;
+    }
+    article,
+    details {
+      border: 1px solid #dfe7eb;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 46% 1fr;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    svg {
+      display: block;
+      width: 100%;
+    }
+    #legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    #legend button {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    #legend [aria-pressed="false"] {
+      opacity: 0.48;
+      text-decoration: line-through;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 10px 4px;
+      border-bottom: 1px solid #e6edef;
+      overflow-wrap: anywhere;
+      max-width: 110px;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      white-space: nowrap;
+    }
+    td:nth-child(2) {
+      font-weight: 700;
+      color: #066b67;
+    }
+    #summary {
+      background: #edf6f5;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 17px;
+      color: #155451;
+    }
+    textarea {
+      width: 100%;
+      height: 240px;
+      margin: 10px 0;
+    }
+    #error {
+      color: #aa3118;
+    }
+    #badge {
+      color: #965312;
+      background: #fff1d9;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    #source {
+      font-size: 13px;
+    }
+    @media (max-width: 920px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      article {
+        padding: 10px;
+      }
+      table {
+        font-size: 12px;
+      }
+      main {
+        padding: 18px 3%;
+      }
+      th,
+      td {
+        padding: 8px 2px;
+      }
+    }
+    @media print {
+      nav,
+      details,
+      header button {
+        display: none;
+      }
+      section {
+        display: block;
+      }
+      svg {
+        height: 340px;
+      }
+      article {
+        break-inside: avoid;
+      }
+      main {
+        padding: 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <small>EQUITY RESEARCH　 /　 08</small><span id="badge"></span
+      ><button onclick="print()">打印 / 保存 PDF</button>
+    </header>
+    <header>
+      <h1>八维同行对标</h1>
+      <nav>
+        <button id="business">商业模式</button
+        ><button id="earnings">财报解读</button>
+      </nav>
+    </header>
+    <p id="context"></p>
+    <section>
+      <article>
+        <div id="legend"></div>
+        <svg
+          viewBox="0 0 500 436"
+          role="img"
+          aria-label="八维雷达图，具体数值见表格"
+        ></svg>
+        <p id="scale"></p>
+      </article>
+      <article>
+        <h2>与同行相比，差在哪里？</h2>
+        <table></table>
+        <p id="summary"></p>
+        <p id="rank"></p>
+        <p id="source"></p>
+      </article>
+    </section>
+    <details>
+      <summary>导入同行评分 · 全程离线</summary>
+      <p>
+        粘贴当前模式的
+        JSON。首行为目标，其余为同一行业、期间和会计口径的独立发行人。每行依次为发行人唯一标识、简称、收入（银行用总资产）、按表格顺序的八项评分。缺项填
+        null。请先统一币种，核对来源，合并 A/H 股及
+        ADR。切换模式分别保留本页输入，刷新后清除。
+      </p>
+      <textarea aria-label="评分 JSON" spellcheck="false"></textarea
+      ><button id="apply">更新对标图</button>
+      <button id="reset">恢复示例</button>
+      <p id="error" role="alert"></p>
+    </details>
+  </main>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      axes = {
+        business:
+          "收入持续性 客户分散度 利润水平 竞争壁垒 增长空间 资本效率 财务韧性 治理质量",
+        earnings:
+          "收入兑现 利润趋势 分红持续性 偿债能力 管理层可信度 逆风披露 叙事一致性 指引具体性",
+      };
+    const colors = ["#007970", "#475d74", "#c45914", "#7553bd"];
+    const example = {
+      sector: "应用软件",
+      period: "FY 2025",
+      metric: "收入",
+      unit: "亿元人民币",
+      source: "虚构教学数据",
+      rows: [
+        ["a", "云帆", 80, [5, 2, 4, 4, 5, 3, 4, 3]],
+        ["b", "北辰", 420, [4, 5, 5, 5, 3, 4, 5, 4]],
+        ["c", "青桥", 300, [4, 4, 3, 4, 4, 5, 3, 5]],
+        ["d", "远舟", 120, [3, 4, 3, 3, 3, 4, 4, 3]],
+        ["e", "山岚", 100, [3, 3, 3, 3, 4, 3, 4, 4]],
+        ["f", "微光", 70, [4, 4, 4, 2, 2, 2, 3, 3]],
+      ],
+    };
+    let mode = "business";
+    const saved = {};
+    function demo() {
+      return {
+        ...example,
+        mode,
+        rows: example.rows.map(([i, n, v, a]) => [
+          i,
+          n,
+          v,
+          mode === "business"
+            ? a
+            : a
+                .slice()
+                .reverse()
+                .map((x) => x - 3),
+        ]),
+      };
+    }
+    function add(parent, tag, t, attrs = {}) {
+      const el =
+        parent instanceof SVGElement
+          ? document.createElementNS(parent.namespaceURI, tag)
+          : document.createElement(tag);
+      el.textContent = t;
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      parent.append(el);
+      return el;
+    }
+    const str = (x) => typeof x === "string" && x.trim() && x.length <= 500;
+    function validate(d) {
+      if (
+        !d ||
+        d.mode !== mode ||
+        ![d.sector, d.period, d.unit, d.source].every(str) ||
+        !["收入", "总资产"].includes(d.metric) ||
+        !Array.isArray(d.rows) ||
+        !d.rows.length ||
+        d.rows.length > 500
+      )
+        throw Error("请检查模式、行业、期间、规模指标、单位、来源和样本数量。");
+      const ids = new Set(),
+        min = mode === "business" ? 1 : -2;
+      for (const row of d.rows) {
+        if (!Array.isArray(row) || row.length !== 4)
+          throw Error("每行需要四个字段。");
+        const [i, n, v, a] = row;
+        if (
+          !str(i) ||
+          !str(n) ||
+          !Number.isFinite(v) ||
+          v < 0 ||
+          !Array.isArray(a) ||
+          a.length !== 8 ||
+          a.some(
+            (x) =>
+              x !== null && (!Number.isFinite(x) || x < min || x > min + 4),
+          )
+        )
+          throw Error("请核对发行人、规模和八项评分范围。");
+        const key = i.trim().toUpperCase();
+        if (ids.has(key)) throw Error("发行人重复，请合并多地上市股份。");
+        ids.add(key);
+      }
+    }
+    function draw() {
+      const d = saved[mode] || demo(),
+        [target, ...peers] = d.rows,
+        labels = axes[mode].split(" "),
+        shift = mode === "business" ? 0 : 3;
+      peers.sort((a, b) => b[2] - a[2]);
+      const counts = [],
+        med = labels.map((_, i) => {
+          const a = peers
+              .map((r) => r[3][i])
+              .filter((x) => x !== null)
+              .sort((a, b) => a - b),
+            n = a.length;
+          counts.push(n);
+          return n < 3
+            ? null
+            : (a[Math.floor(n / 2)] + a[Math.floor((n - 1) / 2)]) / 2;
+        });
+      const series = [target, [null, "行业中位", 0, med], ...peers.slice(0, 2)];
+      $("#badge").textContent =
+        !saved[mode] || d.source.includes("虚构")
+          ? "虚构示例 · 仅供演示"
+          : "用户输入 · 未独立核验";
+      $("#context").textContent = [
+        target[1],
+        d.sector,
+        d.period,
+        peers.length + " 家同行",
+        d.metric + " · " + d.unit,
+      ].join("　 /　 ");
+      $("#scale").textContent =
+        (shift ? "从内向外 −2 至 +2，0 为中性" : "从内向外 1 至 5，越高越强") +
+        "。点击图例显示或隐藏轮廓。";
+      $("#source").textContent = "来源　" + d.source;
+      $("#rank").textContent =
+        "按" +
+        d.metric +
+        "排序的样本龙头　" +
+        (peers
+          .slice(0, 2)
+          .map((r) => r[1] + " " + r[2])
+          .join("、") || "无") +
+        "。行业中位数含龙头，排除目标，每项至少需 3 家有效同行。";
+      const svg = $("svg"),
+        legend = $("#legend"),
+        table = $("table");
+      [svg, legend, table].forEach((e) => e.replaceChildren());
+      function xy(i, v) {
+        const a = (i * Math.PI) / 4;
+        return [250 + Math.sin(a) * v * 31, 218 - Math.cos(a) * v * 31];
+      }
+      const ring = (v) => labels.map((_, i) => xy(i, v)).join(" ");
+      for (let v = 5; v; v--)
+        add(svg, "polygon", "", {
+          points: ring(v),
+          stroke: "#cddce3",
+          fill: v % 2 ? "#f4f8fa" : "white",
+        });
+      labels.forEach((t, i) => {
+        const [x, y] = xy(i, 5),
+          [a, b] = xy(i, 6.15);
+        add(svg, "line", "", {
+          x1: 250,
+          y1: 218,
+          x2: x,
+          y2: y,
+          stroke: "#ccdae1",
+        });
+        add(svg, "text", t, {
+          x: a,
+          y: b + 5,
+          "text-anchor": "middle",
+          fill: "#163749",
+          "font-size": 16,
+          "font-weight": 600,
+        });
+      });
+      series.forEach(([, n, , scores], j) => {
+        const g = add(svg, "g", "", {
+          stroke: colors[j],
+          fill: colors[j],
+          "stroke-width": j ? 2.3 : 3.6,
+        });
+        const points = scores.map((v, i) =>
+          v === null ? null : xy(i, v + shift),
+        );
+        if (!j && points.every(Boolean))
+          add(g, "polygon", "", {
+            points: points.join(" "),
+            "fill-opacity": 0.1,
+            stroke: "none",
+          });
+        points.forEach((p, i) => {
+          if (!p) return;
+          const q = points[(i + 1) % 8];
+          if (q)
+            add(g, "line", "", {
+              x1: p[0],
+              y1: p[1],
+              x2: q[0],
+              y2: q[1],
+              "stroke-dasharray": ["none", "7 5", "none", "3 3"][j],
+            });
+          add(
+            add(g, "circle", "", { cx: p[0], cy: p[1], r: j ? 2 : 3 }),
+            "title",
+            n + " · " + labels[i] + " " + scores[i],
+          );
+        });
+        const btn = add(legend, "button", ["━ ", "┄ ", "━ ", "┈ "][j] + n, {
+          "aria-pressed": true,
+        });
+        btn.style.color = colors[j];
+        btn.onclick = () => {
+          g.style.display = g.style.display ? "" : "none";
+          btn.setAttribute("aria-pressed", !g.style.display);
+        };
+      });
+      for (let v = 1; v <= 5; v++)
+        add(svg, "text", v - shift, {
+          x: 255,
+          y: 218 - v * 31 + 6,
+          stroke: "white",
+          "stroke-width": 3,
+          "paint-order": "stroke",
+          fill: "#526575",
+          "font-size": 14,
+        });
+      const head = add(table, "tr", "");
+      ["维度", ...series.map((r) => r[1]), "差值"].forEach((t, i) => {
+        const h = add(head, "th", t);
+        if (colors[i - 1]) h.style.color = colors[i - 1];
+      });
+      const gaps = [],
+        fmt = (v) => (v === null ? "—" : String(+v.toFixed(2)));
+      labels.forEach((t, i) => {
+        const row = add(table, "tr", ""),
+          v = target[3][i],
+          m = med[i],
+          gap = v === null || m === null ? null : v - m;
+        add(row, "td", t);
+        series.forEach((r, j) =>
+          add(
+            row,
+            "td",
+            fmt(r[3][i]) + (j === 1 ? " (" + counts[i] + ")" : ""),
+          ),
+        );
+        add(row, "td", (gap > 0 ? "+" : "") + fmt(gap));
+        if (gap !== null) gaps.push([gap, t]);
+      });
+      gaps.sort((a, b) => a[0] - b[0]);
+      const lo = gaps[0],
+        hi = gaps.at(-1);
+      $("#summary").textContent =
+        (gaps.length
+          ? [
+              hi[0] > 0 ? hi[1] + "高于中位数 " + fmt(hi[0]) + " 分。" : "",
+              lo[0] < 0
+                ? "重点核查" + lo[1] + "，低于中位数 " + fmt(-lo[0]) + " 分。"
+                : "",
+            ].join("") || "可比项均与中位数持平。"
+          : "暂无足够数据计算差值。") + " 括号内为有效同行数，缺项留空。";
+      for (const k in axes) $("#" + k).setAttribute("aria-pressed", mode === k);
+      $("textarea").value = JSON.stringify(d, null, 2);
+      $("#error").textContent = "";
+    }
+    for (const k in axes)
+      $("#" + k).onclick = () => {
+        mode = k;
+        draw();
+      };
+    $("#apply").onclick = () => {
+      try {
+        const d = JSON.parse($("textarea").value);
+        validate(d);
+        saved[mode] = d;
+        draw();
+      } catch (e) {
+        $("#error").textContent = "未更新，保留原图。" + e.message;
+      }
+    };
+    $("#reset").onclick = () => {
+      delete saved[mode];
+      draw();
+    };
+    draw();
+  </script>
+</html>

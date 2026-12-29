@@ -33,6 +33,7 @@ _NEWSAPI_URL = f"https://{_NEWSAPI_DOMAIN}/v2/everything"
 
 # RSS feeds from reputable financial news sources
 _RSS_FEEDS = [
+    ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
     ("Reuters", "https://www.reutersagency.com/feed/?taxonomy=markets&post_type=reuters-best"),
     ("Financial Times", "https://www.ft.com/?format=rss"),
     ("Bloomberg Markets", "https://feeds.bloomberg.com/markets/news.rss"),
@@ -120,15 +121,15 @@ def _newsapi(query, limit):
         "sortBy": "publishedAt",
         "pageSize": min(limit, 20),  # NewsAPI max is 100
         "language": "en",
-        "apiKey": key,
     }
 
     resp = _session.get(
         _NEWSAPI_URL,
+        headers={"X-Api-Key": key},
         params=params,
         timeout=30,
         verify=True,
-        stream=True,
+        allow_redirects=False, stream=True,
     )
 
     # Size limit
@@ -171,7 +172,7 @@ def _rss_feeds(query, limit, issuer=False):
         if len(articles) >= limit:
             break
         try:
-            resp = _session.get(feed_url, timeout=15, verify=True, stream=True)
+            resp = _session.get(feed_url, timeout=15, verify=True, allow_redirects=False, stream=True)
 
             # Size limit for RSS
             content = b""

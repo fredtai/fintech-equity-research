@@ -2,7 +2,7 @@
 
 [English](tools.md) · [简体中文](tools.zh-CN.md) · [繁體中文](tools.zh-TW.md)
 
-All tools are exposed through the local MCP server (`mcp-server/server.py`) and are consumed by any MCP-capable local agent via stdio transport. Every tool uses free data sources only.
+Default stdio exposes nine local tools. Add `--online` to expose thirteen provider tools. See [permissions](../SECURITY.md).
 
 ## Tool Inventory
 
@@ -19,7 +19,6 @@ All tools are exposed through the local MCP server (`mcp-server/server.py`) and 
 | `benchmark_history` | Yahoo Finance | Annual | US / CN auto | 5 FY | — |
 | `industry_benchmark` | [Peer inputs](industries/README.md) | Local | ✓ | 200 | — |
 | `industry_valuation` | [Models](industries/README.md) | Local | ✓ | — | — |
-| `run_sql` | yfinance + SQLite | Open source | Yes | N/A | — |
 | `get_ticker_info` | yfinance | Public data | Yes | Respectful | 24h |
 | `get_price_history` | yfinance | Public data | Yes | Respectful | 1h |
 | `get_sec_filings` | SEC EDGAR | Free official API | No (US only) | 10 req/s | — |
@@ -33,12 +32,6 @@ All tools are exposed through the local MCP server (`mcp-server/server.py`) and 
 | `get_ah_spread` | yfinance | Public data | Yes | Max 10/tick | 1h |
 
 ## Tool Details
-
-### run_sql
-Read the SQLite cache with a read-only query (up to 20 rows).
-- **Input**: SQL query string
-- **Output**: JSON result set
-- **Use case**: Complex cross-ticker screening, historical comparisons
 
 ### get_ticker_info
 Retrieve static ticker information (company profile, sector, market cap, etc.).

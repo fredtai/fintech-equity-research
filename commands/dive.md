@@ -45,41 +45,6 @@ If no ticker provided, ask for one first.
 
 ---
 
-## CRITICAL: Output Standards
+## Investor takeaway
 
-**Every /dive output MUST include:**
-
-### 1. Data & Sources Header
-```markdown
-## Data & Sources
-| Field | Value |
-|-------|-------|
-| **As of** | <date> |
-| **Source** | yfinance, SEC EDGAR, HKEX |
-| **Confidence** | HIGH/MEDIUM/LOW |
-```
-
-### 2. Signal Block
-End with standardized signal (see `skills/_shared/signal-block.md`) + machine-readable JSON footer + thesis-invalidation variables — full contract in `skills/_shared/output-standards.md`.
-
-### 3. Plain-Language Summary (普通投资者解读)
-**MANDATORY** - Explain findings in plain language:
-
-```markdown
-## 普通投资者解读 (Plain-Language Summary)
-
-**这家公司是做什么的？**
-[1-2 sentences, use analogy]
-
-**财务健康吗？**
-[Green/Yellow/Red + reason]
-
-**最大的风险是什么？**
-[Use everyday language]
-
-**现在适合买入吗？**
-[Clear yes/no/maybe + conditions]
-```
-
-### 4. Glossary (术语解释)
-If using >3 technical terms, include glossary table.
+Use `skills/_shared/output-standards.md`. Show separate business and earnings octagons per `docs/octagon.md` with two peer leaders and the industry median.

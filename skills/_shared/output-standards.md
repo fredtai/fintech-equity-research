@@ -1,48 +1,13 @@
-# Output Standards — Mandatory for Every Routed Analysis
+# Investor report · default for every route
 
-All commands end here. Copy the blocks below; never improvise the structure.
+Answer in the reader’s language. Lead with the investor takeaway, not a tool log. Attach dates and sources to figures. Explain terms on first use.
 
-## 1. Data & Sources Header (EVERY analysis — opens the report)
+1. **一句话看懂** — What changed, why it matters to a shareholder, and the main uncertainty.
+2. **凭什么** — Two dated facts. Translate each into its business impact. Separate evidence from interpretation.
+3. **最担心什么** — One material downside and an alternative explanation.
+4. **下次看什么** — Name the next disclosure, a measurable indicator and a change that would overturn the conclusion. Never invent a threshold.
+5. **依据与缺口** — State period, currency, sources, adjustments, conflicts and missing evidence. Withhold unsupported precision, price targets or trade instructions.
 
-```
-Data & Sources:
-- Prices/Fundamentals: <tool + ticker + as-of date>
-- Financials: <period used, e.g. FY2025 + Q3-2026 interim>
-- Filings/News: <source + date>
-- Macro: <series + date>
-```
+For business or earnings reviews, show the [eight-axis comparison](../../docs/octagon.md) after the takeaway. Include the two largest gaps in ordinary language and show the numbers behind them. Use each distinct earnings integrity check separately.
 
-## 2. Signal Block (REQUIRED for /dive, /value, /track)
-
-Copy the template from `skills/_shared/signal-block.md` verbatim, then fill:
-
-```
-━━━━━━━━━━━━━━━━━━
-📊 SIGNAL BLOCK
-━━━━━━━━━━━━━━━━━━
-Signal: BULLISH | NEUTRAL | BEARISH
-Score: X/10
-Confidence: High | Medium | Low
-Horizon: <timeframe>
-Action: <one line>
-Conviction: <what would change this call>
-━━━━━━━━━━━━━━━━━━
-```
-
-## 3. Machine-Readable JSON Footer (REQUIRED with the Signal Block)
-
-```json
-{"ticker": "...", "signal": "...", "score": 0, "confidence": "...", "horizon": "...", "action": "...", "as_of": "...", "fintech_equity_research": "1"}
-```
-
-## 4. Plain-Language Summary (普通投资者解读 — REQUIRED)
-
-- 2-4 sentences, no jargon. What does this mean for a normal investor? What should they watch?
-
-## 5. Thesis Invalidation + Key Variables (REQUIRED for /dive, /track)
-
-List the 3-5 tracking variables that would break the thesis, with sources for each.
-
-## 6. Glossary (on first use of a technical term)
-
-Append `*(中文解释)*` inline or a short glossary table at the end.
+Default to a short human explanation. Only when explicitly requested for automation, append the optional [Signal Block](signal-block.md) or JSON format requested. Do not output both by default. Never turn uncertainty into a buy/sell label.

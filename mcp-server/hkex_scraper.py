@@ -21,7 +21,7 @@ _session.headers.update(
 
 
 def _get(path, params):
-    with _session.get(_BASE + path, params=params, timeout=20, stream=True) as resp:
+    with _session.get(_BASE + path, params=params, timeout=20, allow_redirects=False, stream=True) as resp:
         resp.raise_for_status()
         data = bytearray()
         for chunk in resp.iter_content(chunk_size=8192):

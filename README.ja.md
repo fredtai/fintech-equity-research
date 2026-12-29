@@ -12,6 +12,10 @@
 
 </div>
 
+Copilot にはどちらか一方だけをアップロードしてください。ローカル MCP は既定でオフラインです。
+
+**[SKILL.md](https://github.com/fredtai/fintech-equity-research/releases/latest/download/SKILL.md) · [copilot-skill.zip](https://github.com/fredtai/fintech-equity-research/releases/latest/download/copilot-skill.zip)**　｜　[八维同行对标 / Radar](https://github.com/fredtai/fintech-equity-research/releases/latest/download/octagon.html) · [MCP --online](SECURITY.md)
+
 米国株、香港株、中国本土の A 株を調査するアナリスト、運用チーム、金融アプリ開発者向けのツールです。数値の出典、会計基準、評価の前提を記録できます。
 
 **[多言語ワークベンチ](https://github.com/fredtai/fintech-equity-research/releases/latest/download/global-workbench.html) · [チーム向け試行](docs/pilot.md)**
@@ -56,7 +60,7 @@ python -m pip install -r requirements.txt
 
 ## データと制約
 
-23 個の MCP ツールが調査計画、財務、開示、マクロ、同業比較、監視を支援します。FRED CSV と銘柄別ニュースはキーなしで利用できます。SEC はアクセスを制限することがあります。代替索引だけで原文の確認はできません。業種判定には出典が必要です。データの利用条件はコードのライセンスとは別です。
+22 個の MCP ツールが調査計画、財務、開示、マクロ、同業比較、監視を支援します。FRED CSV と銘柄別ニュースはキーなしで利用できます。SEC はアクセスを制限することがあります。代替索引だけで原文の確認はできません。業種判定には出典が必要です。データの利用条件はコードのライセンスとは別です。
 
 [Data sources](docs/data-sources.md) · [Live checks](https://github.com/fredtai/fintech-equity-research/actions/workflows/live.yml) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 

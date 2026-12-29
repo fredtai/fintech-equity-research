@@ -300,38 +300,23 @@ def generate_report(d, company_name='Company'):
     print(f"\n  {emoji} CREDIBILITY GRADE: {grade}")
     print(f"\n  Plain Language: {plain}")
     
-    # Signal Block
-    print(f"\n{'='*70}")
-    print("  FORENSIC SIGNAL")
-    print("=" * 70)
     signal = "PASS" if grade in ['A', 'B'] else "CAUTION" if grade == 'C' else "FAIL"
     print(f"""
-╔══════════════════════════════════════════════════════════╗
-║              FINANCIAL STATEMENT QUALITY                   ║
-╠══════════════════════════════════════════════════════════╣
-║  Grade:        {grade} ({risk_score} risk points)                        ║
-║  Signal:       {signal}                                    ║
-║  M-Score:      {m:.2f} (Manipulation risk)                  ║
-║  Z-Score:      {z:.2f} (Bankruptcy risk)                    ║
-╠══════════════════════════════════════════════════════════╣
-║  Action:       {'PROCEED with confidence' if grade in ['A','B'] else 'INVESTIGATE further' if grade == 'C' else 'AVOID or SHORT'}            ║
-╚══════════════════════════════════════════════════════════╝
-
 ## 普通投资者解读 (Plain-Language Summary)
 
 **这个公司财务可信吗？**
 {plain}
 
 **关键发现是什么？**
-- **操纵风险**: {'有操纵利润的嫌疑' if m > -1.78 else '看起来正常'}
-- **破产风险**: {'高风险，可能撑不过2年' if z <= 1.81 else '有些风险，需要关注' if z <= 2.99 else '财务稳健，破产风险低'}
+- **操纵风险**: {'需复核应计项目及收入确认' if m > -1.78 else '看起来正常'}
+- **破产风险**: {'模型预警，需核对债务期限和现金储备' if z <= 1.81 else '有些风险，需要关注' if z <= 2.99 else '财务稳健，破产风险低'}
 - **盈利质量**: {'利润是真金白银' if ratio and ratio > 1 else '利润可能只是账面数字'}
 
 **最大的红旗是什么？**
 {flags[0]['plain'] if flags else '没有发现明显问题'}
 
-**适合谁？**
-{ '• 所有类型的投资者都可以考虑' if grade in ['A', 'B'] else '• 只有非常谨慎、愿意深入研究的投资者才应该考虑' if grade == 'C' else '• 大多数人应该避开，只有做空者或高风险投机者可考虑'}
+**下期看什么？**
+核对回款与利润能否同步，复查应收账款、存货和短期偿债压力。模型仅用于筛查。
 """)
     
     return {

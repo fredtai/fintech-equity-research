@@ -12,6 +12,10 @@
 
 </div>
 
+Upload one file to Copilot. Local MCP defaults to offline.
+
+**[SKILL.md](https://github.com/fredtai/fintech-equity-research/releases/latest/download/SKILL.md) · [copilot-skill.zip](https://github.com/fredtai/fintech-equity-research/releases/latest/download/copilot-skill.zip)**　｜　[八维同行对标 / Radar](https://github.com/fredtai/fintech-equity-research/releases/latest/download/octagon.html) · [MCP --online](SECURITY.md)
+
 Compare US, Hong Kong and mainland Chinese companies with a clear record of the source, accounting basis and valuation assumptions behind each conclusion. Built for analysts, portfolio teams and developers working with MCP agents.
 
 **[Try the global workbench](https://github.com/fredtai/fintech-equity-research/releases/latest/download/global-workbench.html) · [Team pilots](docs/pilot.md)**
@@ -58,7 +62,7 @@ python -m pip install -r requirements.txt
 
 ## Data and scope
 
-23 MCP tools cover research planning, financial statements, filings, macro series, peer analysis and diagnostics. FRED CSV and ticker news feeds work without API keys. SEC access varies. A secondary filing link does not prove that a report was verified. The tool requires issuer evidence and compatible peer inputs. Data licenses are separate from the source code license.
+22 MCP tools cover research planning, financial statements, filings, macro series, peer analysis and diagnostics. FRED CSV and ticker news feeds work without API keys. SEC access varies. A secondary filing link does not prove that a report was verified. The tool requires issuer evidence and compatible peer inputs. Data licenses are separate from the source code license.
 
 [Data sources](docs/data-sources.md) · [Live checks](https://github.com/fredtai/fintech-equity-research/actions/workflows/live.yml) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
